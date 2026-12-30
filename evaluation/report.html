@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>脑部 MRI · 测试集评估</title>
+<style>
+:root{color-scheme:dark;--bg:#0b141d;--panel:#14232e;--line:#2c404e;--text:#edf4f7;--dim:#b0c3cf;--green:#65e1ca;--gold:#ffc477;--pink:#ff85a4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1150px,94%);margin:auto}header{background:#11212b;border-bottom:1px solid var(--line)}
+header>div,.line,.legend,.nav,figcaption,.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header>div,.line,figcaption{justify-content:space-between}
+header>div{padding:15px 0}main{padding:18px 0 32px}h1,h2,p,figure{margin:0}h1{font-size:21px}h2{font-size:17px}p{margin:8px 0}
+.tag{font-size:14px;padding:4px 10px;background:#133931;border-radius:6px;color:var(--green)}
+.muted,small,footer{color:var(--dim)}small,footer{font-size:13px}
+.panel,figure,details{border:1px solid var(--line);background:var(--panel);border-radius:11px;overflow:hidden}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-size:14px}
+th,td{padding:8px 15px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500}
+td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:none}thead{background:#192c39}tbody tr:hover{background:#1d3240}
+td:nth-child(2){font-weight:600}.green{color:var(--green)}.gold{color:var(--gold)}.pink{color:var(--pink)}
+.strip{margin:20px 0 10px}.legend{font-size:14px}.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:currentColor;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+figcaption{padding:9px 13px;font-size:14px;gap:4px}canvas{display:block;width:100%;background:black;image-rendering:pixelated}
+.controls{margin-top:10px;padding:10px 13px}.nav{gap:8px;margin-top:10px}button,select{cursor:pointer;padding:6px 12px;border-radius:7px;background:#1a2e3c;border:1px solid #39515f;color:var(--text);font:inherit;font-size:14px}
+button:hover,button.active{border-color:var(--green);color:var(--green)}button:disabled{opacity:.4}input{accent-color:var(--green)}input[type=range]{flex:1;cursor:pointer;min-width:90px}output{text-align:center;min-width:75px}
+details{margin:14px 0;padding:12px 15px}summary{cursor:pointer}details>div{margin-top:10px}
+#analysis{padding:13px 16px;margin-top:14px}#analysis h2{margin-bottom:6px}.callout{margin:12px 0;border-left:3px solid var(--green);padding-left:12px}
+#examples{margin-top:12px}.example{text-align:left;padding:0;overflow:hidden;font-size:14px;background:var(--panel);border-radius:10px}
+.example strong,.example small{display:block;padding:7px 12px;font-weight:500}
+.example canvas{width:100%}.nowrap{white-space:nowrap}
+@media(max-width:840px){.grid{gap:7px}th,td{padding:7px 10px}figcaption{padding:7px}.controls{gap:7px}body{font-size:14px}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}header>div{gap:6px}h1{font-size:18px}input[type=range]{order:5;flex-basis:100%}#examples{grid-template-columns:1fr}.strip{margin-top:14px}main{padding-top:12px}}
+</style>
+</head>
+<body>
+<header><div><h1>脑部 MRI · 分割模型评估</h1><span class="tag" id="cohort"></span></div></header>
+<main>
+<div class="line"><h2>测试集 · 两个阈值的表现</h2><small id="model"></small></div>
+<div class="panel scroll" style="margin-top:10px">
+<table><thead><tr><th>前景阈值</th><th>Dice ↑</th><th>IoU ↑</th><th>HD / mm ↓</th><th>HD95 / mm ↓</th><th>精确率 ↑</th><th>召回率 ↑</th><th>误报体素</th><th>漏报体素</th></tr></thead><tbody id="scores"></tbody></table>
+</div>
+<p class="callout" id="effect"></p>
+<div class="line strip" id="viewer">
+<h2>逐层对照 <select id="scan" aria-label="选择检查"></select></h2>
+<div class="legend"><span class="green">正确前景</span><span class="gold">误报</span><span class="pink">漏报</span></div>
+</div>
+<section class="grid">
+<figure><figcaption><b id="image-name">FLAIR 与标注</b><small id="area"></small></figcaption><canvas id="ref" aria-label="影像与数据集标注"></canvas></figure>
+<figure><figcaption><b id="base-title"></b><small id="base-error"></small></figcaption><canvas id="before" aria-label="原阈值的对错区域"></canvas></figure>
+<figure><figcaption><b id="new-title"></b><small id="new-error"></small></figcaption><canvas id="after" aria-label="候选阈值的对错区域"></canvas></figure>
+</section>
+<div class="controls panel">
+<button id="prev" aria-label="上一层">‹</button><output id="order"></output><button id="next" aria-label="下一层">›</button>
+<input type="range" id="layer" min="0" step="1" aria-label="测试切片"><span class="nowrap" id="z"></span>
+<label><input type="checkbox" id="annotate" checked> 左图标注</label>
+</div>
+<div class="nav"><button id="largest">最大标注层</button><button id="fp">原方案误报最多</button><button id="fn">候选方案漏报最多</button><button id="hd">原方案最远边界</button></div>
+<div class="line strip"><h2>典型切片 · 点击放大对照</h2><small id="pair"></small></div>
+<section class="grid" id="examples"></section>
+<section id="analysis" class="panel">
+<h2>按标注面积查看错误</h2>
+<div class="scroll"><table><thead><tr><th>单层标注面积</th><th>层数</th><th>Dice</th><th>召回率</th><th>误报像素</th><th>漏报像素</th></tr></thead><tbody id="groups"></tbody></table></div>
+<p id="finding"></p><small id="reason"></small>
+</section>
+<details><summary>验证集如何选阈值</summary><p id="selection"></p>
+<div class="scroll"><table><thead><tr><th>前景阈值</th><th>验证 Dice</th><th>验证 IoU</th><th>误报体素</th><th>漏报体素</th></tr></thead><tbody id="curve"></tbody></table></div></details>
+<details><summary>指标口径与局限</summary>
+<p>Dice 和 IoU 使用所有切片的前景交集和并集计算。精确率表示预测前景中有多少与标注重合，召回率表示标注前景中有多少被找到。比较表使用整个测试集，逐层分析仅针对当前检查。分组表的箭头依次表示原方案和候选方案。</p>
+<p>先按原始层号恢复三维掩码，取六邻域表面体素中心，按实际体素间距计算双向最近表面距离。HD 取最大值，HD95 取双向距离合并后的第 95 百分位。孤立的远处误报可以显著影响最大值。任一表面为空时距离留空，跨检查只平均有定义的距离。</p>
+<p id="spacing"></p>
+<p>单层面积按像素分组，阈值 300 只用于描述本次错误。切片相互关联，不能当成独立患者统计。更多患者上的表现仍需独立验证。</p></details>
+<footer>公开 BraTS 数据 · 全肿瘤二分类 · 仅用于学习和辅助展示，不用于临床诊断。页面内嵌影像，请保留在本机。</footer>
+</main>
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const {test,plan,overall,size,current,case:c,images}=JSON.parse(el("payload").textContent);
+const base=c.baseline, alt=c.selected, a=overall.baseline, b=overall.selected;
+const threshold=t=>t.toFixed(2), num=n=>n.toLocaleString("en-US");
+const fmt=(x,d=4)=>x==null?"—":x.toFixed(d);
+const countChange=n=>n===0?"不变":(n>0?"增加 ":"减少 ")+num(Math.abs(n))+" 个";
+const tableRow=values=>"<tr>"+values.map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+const t0=threshold(plan.baseline),t1=threshold(plan.selected);
+el("cohort").textContent="独立测试集 · "+test.patients+" 人 · "+test.slices+" 张切片";
+el("model").textContent="2D U-Net · 第 "+plan.identity.epoch+" 轮权重 · 同一组概率图";
+el("scores").innerHTML=[a,b].map((m,i)=>tableRow([i?"候选 "+t1:"原始 "+t0,fmt(m.dice),fmt(m.iou),
+  fmt(m.hd_mm,2),fmt(m.hd95_mm,2),fmt(m.precision),fmt(m.recall),num(m.fp),num(m.fn)])).join("");
+el("effect").textContent="验证 Dice 从 "+fmt(plan.curve[0].dice)+" 到 "+fmt(plan.curve.find(r=>r.threshold===plan.selected).dice)+
+  "。测试集误报"+countChange(b.fp-a.fp)+"，漏报"+countChange(b.fn-a.fn)+"。"+
+  (b.dice<a.dice?"候选阈值的测试 Dice 更低，原模型默认设置未修改。":"本次比较未修改原模型的默认设置。");
+el("scan").innerHTML=Array.from({length:test.cases},(_,k)=>'<option value="'+(k+1)+'">检查 '+(k+1)+'</option>').join("");
+el("scan").value=current;
+el("scan").onchange=()=>{const i=Number(el("scan").value); location.assign(i===1?"index.html":"case-"+String(i).padStart(3,"0")+".html")};
+el("base-title").textContent="原始阈值 "+t0;
+el("new-title").textContent="候选阈值 "+t1;
+el("pair").textContent="左侧 "+t0+"　·　右侧 "+t1;
+el("spacing").textContent="本组体素间距 "+c.spacing_xyz.join(" × ")+" mm。原方案与候选方案分别有 "+a.valid_distances+" 和 "+b.valid_distances+" 组检查可计算距离。";
+el("curve").innerHTML=plan.curve.map(r=>tableRow([threshold(r.threshold)+(r.threshold===plan.selected?" ✓":""),fmt(r.dice),fmt(r.iou),num(r.fp),num(r.fn)])).join("");
+el("selection").textContent="第 4 步验证结果的误报较多。固定模型权重，仅在验证集上比较下列阈值，以全局 Dice 最高的方案为候选，同分优先较低阈值。保存选择后才在测试集上比较两种方案。";
+const groups=[["empty","无前景标注"],["small","1–299 像素"],["large","≥ 300 像素"]];
+el("groups").innerHTML=groups.map(([k,label])=>{
+  const x=base.groups[k],y=alt.groups[k],both=(key,f)=>f(x[key])+" → "+f(y[key]);
+  return tableRow([label,x.slices,k==="empty"?"—":both("dice",fmt),both("recall",fmt),both("fp",num),both("fn",num)]);
+}).join("");
+const g=base.groups,h=alt.groups;
+el("finding").textContent="无前景标注的 "+g.empty.slices+" 层中，出现误报的层数由 "+g.empty.false_alarm_slices+" 变为 "+h.empty.false_alarm_slices+
+  "。标注面积较小的 "+g.small.slices+" 层中，漏报像素由 "+num(g.small.fn)+" 变为 "+num(h.small.fn)+"。";
+el("reason").textContent="提高阈值会同时去掉部分误报和部分正确前景。标注面积小时，同样数量的漏报占比更大。单组切片的差异无法证明某一类患者普遍更难分割。";
+
+// 按位还原掩码。参考图显示标注，预测图对照标注区分正确前景、误报和漏报。
+const palette=[[0,0,0],[75,235,201],[255,177,63],[255,79,136]];
+const bit=(s,i)=>(s.charCodeAt(i>>3) & (128>>(i&7)))!==0;
+function paint(canvas,n,modes){
+  const gray=atob(images.gray[n]),truth=atob(images.label[n]);
+  const width=canvas.width=size*modes.length;
+  canvas.height=size;
+  const ctx=canvas.getContext("2d"),img=ctx.createImageData(width,size);
+  modes.forEach((mode,col)=>{
+    const pred=images[mode]?atob(images[mode][n]):null;
+    for(let i=0;i<size*size;i++){
+      const gt=bit(truth,i),on=pred&&bit(pred,i);
+      const state=mode==="raw"?0:on?(gt?1:2):(gt?3:0);
+      const value=gray.charCodeAt(i),j=4*(Math.floor(i/size)*width+size*col+i%size);
+      for(let k=0;k<3;k++)img.data[j+k]=state?0.32*value+0.68*palette[state][k]:value;
+      img.data[j+3]=255;
+    }
+  });
+  ctx.putImageData(img,0,0);
+}
+const slider=el("layer"), last=c.z.length-1;
+slider.max=last;
+const maxIndex=values=>values.indexOf(Math.max(...values));
+const peak=maxIndex(base.layers.map(r=>r.tp+r.fn)), fp=maxIndex(base.layers.map(r=>r.fp));
+const fn=maxIndex(alt.layers.map(r=>r.fn)), hd=c.z.indexOf(base.metrics.worst_z);
+function show(n){
+  n=Math.max(0,Math.min(last,n));
+  slider.value=n;
+  el("prev").disabled=n===0;
+  el("next").disabled=n===last;
+  el("order").textContent=(n+1)+" / "+(last+1);
+  el("z").textContent="Z = "+c.z[n];
+  el("area").textContent="标注 "+num(base.layers[n].tp+base.layers[n].fn)+" 像素";
+  const errors=r=>"误报 "+num(r.fp)+" · 漏报 "+num(r.fn);
+  el("base-error").textContent=errors(base.layers[n]);
+  el("new-error").textContent=errors(alt.layers[n]);
+  el("image-name").textContent=el("annotate").checked?"FLAIR 与标注":"FLAIR 灰度图";
+  paint(el("ref"),n,[el("annotate").checked?"label":"raw"]);
+  paint(el("before"),n,["baseline"]);
+  paint(el("after"),n,["selected"]);
+  for(const [id,i] of [["largest",peak],["fp",fp],["fn",fn],["hd",hd]])el(id).classList.toggle("active",i===n);
+}
+slider.oninput=()=>show(Number(slider.value));
+el("annotate").onchange=slider.oninput;
+el("prev").onclick=()=>show(Number(slider.value)-1);
+el("next").onclick=()=>show(Number(slider.value)+1);
+el("largest").onclick=()=>show(peak);
+el("fp").onclick=()=>show(fp);
+el("fn").onclick=()=>show(fn);
+el("hd").disabled=hd<0;
+el("hd").onclick=()=>show(hd);
+for(const [title,n,key] of [["原方案误报最多",fp,"fp"],["候选方案漏报最多",fn,"fn"],["原方案最远边界",hd,null]]){
+  if(n<0)continue;
+  const btn=document.createElement("button"),canvas=document.createElement("canvas");
+  const header=document.createElement("strong"),caption=document.createElement("small");
+  btn.className="example";
+  header.textContent=title+" · Z = "+c.z[n];
+  const x=base.layers[n],y=alt.layers[n];
+  caption.textContent=key?(key==="fp"?"误报 ":"漏报 ")+x[key]+" → "+y[key]+" 像素":
+      (base.metrics.worst_side==="prediction"?"预测表面":"标注表面")+"至对侧最近距离 "+fmt(base.metrics.hd_mm,2)+" mm";
+  paint(canvas,n,["baseline","selected"]);
+  btn.append(header,canvas,caption);
+  btn.onclick=()=>{show(n);el("viewer").scrollIntoView({block:"start"})};
+  el("examples").append(btn);
+}
+show(peak);
+</script>
+</body>
+</html>

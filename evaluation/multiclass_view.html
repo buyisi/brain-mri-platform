@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>BraTS GLI · 肿瘤分区对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08111a;color:#e6eef8;font-family:"Microsoft YaHei",sans-serif}
+main{max-width:1160px;margin:0 auto;padding:26px 22px}
+header,.tools,.legend,.toolbar,.slices,.tags{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.toolbar{justify-content:space-between}
+.eyebrow{color:#75d4c9;letter-spacing:.1em;font-size:13px}h1{font-size:clamp(20px,3.2vw,30px);margin:7px 0}
+#patient{font:15px monospace;color:#aac4d7}
+.toolbar{border-top:1px solid #233441;margin-top:14px;padding:16px 0}
+button{border:1px solid #304658;border-radius:7px;background:#152434;color:#e8f0f4;padding:9px 14px;font-size:14px;cursor:pointer}
+button[aria-pressed=true]{background:#16433f;border-color:#338d83;color:#abf2e2}button:disabled{opacity:.4;cursor:default}
+.legend{gap:16px}.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--color);margin-right:7px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+figure{margin:0;background:#000;border:1px solid #233a49;overflow:hidden;border-radius:12px}
+figcaption{padding:13px 16px;font-weight:600;background:#12202c;display:flex;justify-content:space-between}
+figcaption small{font-weight:400;color:#a2b5c2}canvas{display:block;width:100%;max-height:51vh;object-fit:contain;aspect-ratio:1}
+.slices{margin:16px 0}input{accent-color:#65cec2;min-width:68px}#range{flex:1}#layer{font-size:15px;font-variant-numeric:tabular-nums}
+.panel{padding:18px 20px;border:1px solid #223948;background:#101d29;border-radius:10px}
+.tags{margin-top:13px;justify-content:space-between}.tags span{display:grid;gap:5px;color:#aec0cf;font-size:13px}
+.tags b{color:#75d4c9;font-size:21px;font-variant-numeric:tabular-nums}
+p,label,.legend,#state{font-size:14px;color:#abc0cf;line-height:1.7}label{display:flex;gap:8px;align-items:center}
+#state{margin:0}#opacity{max-width:110px}
+@media(max-width:680px){main{padding:13px}.views{gap:6px}figcaption{padding:9px;font-size:14px}figcaption small{display:none}#layer{width:100%}.tags{justify-content:start;gap:15px}.legend{gap:8px;font-size:12px}.panel{padding:12px}}
+</style>
+</head>
+<body><main>
+<header><div><div class="eyebrow">脑部 MRI　/　BraTS GLI</div><h1>肿瘤分区对照</h1></div><div id="patient"></div></header>
+<div class="toolbar">
+<div class="tools"><button id="t1" aria-pressed="true">T1ce</button><button id="fl" aria-pressed="false">FLAIR</button>
+<label>叠加浓度<input type="range" id="opacity" min="0" max="100" value="66"></label></div>
+<div class="legend"><span style="--color:#61b4ff">坏死核心</span><span style="--color:#46d7a2">水肿或浸润区</span><span style="--color:#ff7458">增强肿瘤</span></div>
+</div>
+<div id="state" role="status">正在解码本地影像…</div>
+<div class="views">
+<figure><figcaption>模型预测<small>四分类分割</small></figcaption><canvas id="pred" width="224" height="224"></canvas></figure>
+<figure><figcaption>参考标注<small>原始 seg</small></figcaption><canvas id="ref" width="224" height="224"></canvas></figure>
+</div>
+<div class="slices">
+<button id="prev" aria-label="上一层">‹</button>
+<input id="range" type="range" min="0" max="0" value="0" aria-label="同步切片">
+<button id="next" aria-label="下一层">›</button><span id="layer"></span>
+</div>
+<div class="panel"><strong>整例 Dice</strong><div class="tags" id="scores"></div></div>
+<p>左右两图显示同一检查的同一层。初始位置为预测肿瘤核心面积最大的层。显示范围为预处理后的 224 × 224 网格。参考标注只用于预测后的评估。结果仅供项目演示与研究。</p>
+</main>
+<script>
+"use strict";
+const info=__INFO__;
+const packed="__PACKED__";
+const get=id=>document.getElementById(id);
+const colors=[[0,0,0],[97,180,255],[70,215,162],[255,116,88]];
+const names={WT:"全肿瘤",TC:"肿瘤核心",ET:"增强肿瘤",NCR:"坏死核心",ED:"水肿或浸润区"};
+let bytes,mode=0;
+const N=224*224,slider=get("range");
+get("patient").textContent=info.name;
+slider.max=info.z.length-1;slider.value=info.start;
+for(const [key,title] of Object.entries(names)){
+ const span=document.createElement("span"),b=document.createElement("b");
+ span.textContent=title+" · "+key;
+ b.textContent=info.scores[key]===null?"—":info.scores[key].toFixed(4);
+ span.append(b);get("scores").append(span);
+}
+function draw(){
+ if(!bytes)return;
+ const k=Number(slider.value), base=k*4*N,alpha=Number(get("opacity").value)/100;
+ get("layer").textContent="原图第 "+info.z[k]+" 层 · "+(k+1)+" / "+info.z.length;
+ get("prev").disabled=k===0;get("next").disabled=k===info.z.length-1;
+ get("t1").setAttribute("aria-pressed",String(mode===0));get("fl").setAttribute("aria-pressed",String(mode===1));
+ for(const [id,channel] of [["pred",2],["ref",3]]){
+  const ctx=get(id).getContext("2d"),img=ctx.createImageData(224,224), data=img.data;
+  for(let n=0;n<N;n++){
+   const intensity=bytes[base+mode*N+n], label=bytes[base+channel*N+n];
+   const a=label?alpha:0;
+   for(let c=0;c<3;c++)data[4*n+c]=intensity*(1-a)+colors[label][c]*a;
+   data[4*n+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+ }
+}
+get("t1").onclick=()=>{mode=0;draw()};get("fl").onclick=()=>{mode=1;draw()};
+slider.oninput=get("opacity").oninput=draw;
+get("prev").onclick=()=>{slider.stepDown();draw()};get("next").onclick=()=>{slider.stepUp();draw()};
+async function start(){
+ const compressed=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));
+ const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+ bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+ if(bytes.length!==info.z.length*4*N)throw Error("size");
+ draw();get("state").hidden=true;
+}
+start().catch(()=>{get("state").textContent="影像解码失败，请使用支持 gzip 解压的新版浏览器打开本地文件。"});
+</script></body></html>

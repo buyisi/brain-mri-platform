@@ -1,0 +1,20 @@
+{
+  "name": "brain-mri-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test viewer/series.test.js viewer/inference.test.js viewer/component.test.cjs platform/workflow.test.cjs platform/stored.test.cjs"
+  },
+  "dependencies": {
+    "cornerstone-core": "2.6.1",
+    "three": "0.180.0",
+    "vue": "3.5.31"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.5",
+    "vite": "7.3.1"
+  }
+}

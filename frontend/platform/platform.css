@@ -1,0 +1,195 @@
+/* 与独立 DICOM 阅片器共用基础配色。所有页面样式限制在综合平台内。 */
+.platform {
+  --muted:#a1b7c8; --edge:#293f4d; --sheet:#12202c; --warm:#ffc37e;
+  min-height:100dvh; background:#0a131c; color:var(--ink); color-scheme:dark;
+  font-size:14px; line-height:1.6; font-variant-numeric:tabular-nums;
+}
+.platform .shell { width:min(1192px,94%); margin:auto }
+.platform h1,.platform h2,.platform h3,.platform figure { margin:0; overflow-wrap:anywhere }
+.platform h1 { font-size:24px; line-height:1.4; letter-spacing:.02em }
+.platform h2 { font-size:17px }
+.platform h3 { font-size:15px }
+.platform p,.platform small,.platform .muted { color:var(--muted); overflow-wrap:anywhere }
+.platform p { margin-top:5px }
+.platform small,.platform .muted,.platform code { font-size:13px }
+.platform svg { width:17px; height:17px; flex:none }
+.platform a { color:var(--aqua); text-decoration:none }
+.platform a:hover { color:#a9fff1; text-decoration:underline }
+.platform .flexline,.platform .actions,.platform .tabs,.platform .scrubber {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px;
+}
+.platform .flexline { justify-content:space-between }
+.platform .end { justify-content:flex-end }
+.platform button,.platform .btn,.platform select,.platform .tabs a {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; background:#192b39;
+  padding:8px 14px; border:1px solid #38505e; border-radius:7px; color:#e0edf6;
+  font:inherit; line-height:1.45; white-space:nowrap; cursor:pointer;
+}
+.platform button:disabled { cursor:default }
+.platform button:enabled:hover,.platform .btn:hover,.platform .tabs a:hover {
+  color:white; border-color:#5e8296; background:#213949; text-decoration:none;
+}
+.platform .primary { background:var(--aqua); border-color:var(--aqua); color:#092931; font-weight:650 }
+.platform button.primary:enabled:hover,.platform .btn.primary:hover { color:#092931; background:#8eeddf; border-color:#8eeddf }
+.platform .linkbtn,.platform .linkbtn:enabled:hover { background:none; border:0; padding:4px 0; color:var(--muted) }
+.platform .linkbtn:enabled:hover { color:var(--aqua) }
+.platform a:focus-visible,.platform textarea:focus-visible,.platform select:focus-visible { outline:2px solid #70dbf7; outline-offset:3px }
+.platform .topbar { background:#101e2a; border-bottom:1px solid var(--edge) }
+.platform .topbar .shell { min-height:68px; justify-content:start; gap:44px }
+.platform .brand,.platform nav,.platform nav a,
+.platform .downloads a,.platform .finding h3,.platform .toolsline label { display:inline-flex; align-items:center; gap:8px }
+.platform .brand { color:#f2f7fc; font-size:19px; font-weight:650; text-decoration:none; gap:6px }
+.platform .brand img { margin-right:4px }
+.platform nav { align-self:stretch; gap:24px }
+.platform nav a { height:100%; color:#adc2d2; border-block:2px solid transparent; padding:0 3px; text-decoration:none }
+.platform nav a:hover,.platform nav a[aria-current] { color:var(--aqua); border-bottom-color:var(--aqua) }
+.platform .pagehead { padding:32px 0 22px }
+.platform .pagehead.compact { padding:18px 0 14px }
+.platform .compact h1 { font-size:21px; max-width:min(80vw,550px) }
+.platform .panel { background:var(--sheet); border:1px solid var(--edge); border-radius:12px; min-width:0; overflow:hidden }
+.platform .padded { padding:24px }
+.platform .spaced { display:flex; flex-direction:column; gap:20px }
+.platform .notice { background:#41262e; color:#ffced2; padding:12px 16px; border-radius:8px; margin:12px 0 }
+.platform .notice button { margin-left:12px; padding:4px 10px }
+.platform .warning { color:#ffadab }
+.platform .success { color:var(--aqua) }
+.platform .placeholder { display:grid; align-content:center; justify-items:center; min-height:335px; padding:24px; gap:12px; text-align:center }
+.platform .placeholder svg:not(button svg),.platform .dropzone svg { width:44px; height:44px; color:var(--aqua); stroke-width:1.25 }
+.platform .placeholder p { margin:0; max-width:540px }
+.platform .placeholder .primary { margin-top:10px }
+.platform input,.platform progress { accent-color:var(--aqua) }
+.platform progress { width:min(390px,85%) }
+.platform input[type=search],.platform input[type=text],.platform textarea {
+  width:100%; background:#0c1822; border:1px solid #344b5a; border-radius:7px; padding:10px 12px;
+  font:inherit; color:var(--ink); margin-top:8px;
+}
+.platform input::placeholder,.platform textarea::placeholder { color:#7e96a9 }
+.platform textarea { display:block; resize:vertical }
+.platform .case-library { padding-top:26px }
+.platform .case-library td:last-child { width:180px }
+.platform .case-library tr:last-child td { border-bottom:0 }
+.platform .case-library .archive-action { padding:6px; margin-left:auto }
+.platform .case-library .actions { flex-wrap:nowrap }
+.platform .filters,.platform .listend { padding:16px 20px }
+.platform .filters { border-bottom:1px solid var(--edge) }
+.platform .search { position:relative }
+.platform .search svg { position:absolute; top:12px; left:12px; color:var(--muted) }
+.platform .search input { width:min(260px,62vw); padding:8px 12px 8px 38px; margin:0 }
+.platform .tabs { padding:3px; border-radius:8px; border:1px solid var(--edge); background:#0c1821; gap:2px }
+.platform .tabs button,.platform .tabs a { background:transparent; border:1px solid transparent; padding:5px 15px; border-radius:5px; color:var(--muted) }
+.platform .tabs .selected,.platform .tabs .selected:hover,.platform button[aria-pressed=true] {
+  background:#16433f; border-color:#2d6d67; color:#74ebd8;
+}
+.platform .tablewrap { overflow-x:auto }
+.platform table { width:100%; border-collapse:collapse; text-align:left; white-space:nowrap; min-width:850px }
+.platform td,.platform th { padding:17px 20px; border-bottom:1px solid var(--edge); color:#c0d1de }
+.platform th { background:#172936; color:var(--muted); padding-block:12px; font-size:13px; font-weight:500 }
+.platform tr:hover td { background:#152936 }
+.platform td:last-child { width:26% }
+.platform td .actions { gap:19px }
+.platform .case-library .case-name { display:block; width:clamp(140px,18vw,245px); overflow:hidden; text-overflow:ellipsis; color:#f2f8ff; font-weight:600 }
+.platform .state-dot { display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:13px }
+.platform .state-dot::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor }
+.platform .state-dot.COMPLETED { color:var(--aqua) }
+.platform .state-dot.QUEUED,.platform .state-dot.RUNNING { color:var(--warm) }
+.platform .state-dot.FAILED { color:#ff9e9e }
+.platform .listend { color:var(--muted); font-size:13px; border-top:1px solid var(--edge); padding-block:12px }
+.platform .listend button,.platform .scrubber .actions button,.platform .filters .actions button { padding:7px 9px }
+.platform .filters .actions button { padding:11px }
+.platform .uploadpage { max-width:800px; margin:auto }
+.platform .uploadpage > details { margin:18px 0 }
+.platform .uploadpage summary { cursor:pointer; color:var(--muted) }
+.platform .uploadpage summary:hover { color:var(--aqua) }
+.platform .frames { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr); gap:18px }
+.platform .dropzone { margin-bottom:6px; width:100%; min-height:155px; border:1px dashed #497685; background:#0f1d28; flex-direction:column; white-space:normal; overflow-wrap:anywhere }
+.platform .dropzone b { max-width:100% }
+.platform .dropzone span { color:var(--muted); font-size:13px }
+.platform .dropzone svg { width:32px; height:32px }
+.platform .editform { margin-bottom:16px }
+.platform .switchline { padding-bottom:13px; border-bottom:1px solid var(--edge); margin-bottom:14px }
+.platform .downloads { gap:20px }
+.platform .downloads a { color:#b3cbdb; font-size:13px }
+.platform .toolsline { margin-bottom:12px }
+.platform .toolsline .actions:first-child { gap:6px }
+.platform .toolsline button { min-width:65px; padding:5px 13px }
+.platform .toolsline label:first-child { margin-right:12px; color:var(--warm) }
+.platform .toolsline input,.platform .scrubber input { cursor:pointer; margin:0 }
+.platform .toolsline input[type=checkbox] { width:16px; height:16px }
+.platform .toolsline output { width:39px; text-align:right }
+.platform .frames { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.platform figcaption { background:#152531; padding:10px 16px }
+.platform figcaption span { font-size:13px; color:#b9cddd }
+.platform .pred { color:var(--warm) }
+.platform .pred::before { content:""; display:inline-block; width:10px; height:10px; margin-right:7px; background:#ffac41; border-radius:2px }
+.platform canvas { width:100%; height:clamp(260px,calc(100dvh - 470px),540px); display:block; object-fit:contain; background:black; image-rendering:pixelated }
+.platform .scrubber { padding:12px 16px; margin-top:13px; gap:20px }
+.platform .scrubber output { width:76px; text-align:center }
+.platform .track { display:flex; flex-direction:column; flex:1; min-width:110px; gap:3px }
+.platform .distribution { display:flex; align-items:flex-end; height:22px; margin-inline:7px; gap:1px }
+.platform .distribution i { flex:1; background:#4e8388; max-width:15px; border-radius:1px }
+.platform .distribution i.here { background:var(--warm); min-height:2px }
+.platform .footnote { margin-top:10px }
+.platform footer.shell { padding:22px 0; font-size:12px; color:#8199aa; text-align:center }
+
+@media(max-width:950px) {
+  .platform .topbar .shell { gap:20px }
+  .platform .padded { padding:18px }
+}
+@media(max-width:760px) {
+  .platform .case-library { padding-top:16px }
+  .platform .topbar .shell { flex-direction:column; align-items:start; padding-top:12px; gap:3px }
+  .platform nav { height:46px; gap:18px; font-size:13px }
+  .platform .pagehead { padding:18px 0 14px }
+  .platform .frames { gap:6px }
+  .platform .frames canvas { height:44vw }
+  .platform figcaption { padding:7px 10px; font-size:13px }
+  .platform .frames figcaption { gap:0; align-items:start; flex-direction:column }
+  .platform .frames figcaption span { font-size:12px }
+  .platform .scrubber { padding:10px; gap:8px; justify-content:space-between }
+  .platform .track { order:3; flex-basis:100% }
+  .platform .scrubber .actions { gap:4px }
+  .platform .toolsline input[type=range] { width:min(110px,22vw) }
+  .platform .toolsline label { font-size:13px; gap:5px }
+  .platform .toolsline label:first-child { margin:0 }
+  .platform .toolsline button,.platform .scrubber button { min-width:auto; padding:6px 10px }
+  .platform .filters,.platform .listend { padding:12px }
+  .platform .compact select { max-width:94vw }
+  .platform .tabs a { padding:5px 12px }
+}
+@media(max-width:400px) {
+  .platform nav { gap:12px }
+  .platform nav a { gap:4px; padding:0 }
+  .platform .downloads { gap:12px }
+  .platform button,.platform .btn { padding-inline:10px }
+  .platform .toolsline .actions { gap:6px }
+  .platform .toolsline input[type=range] { width:60px }
+}
+
+.platform .state-dot.VIEWABLE { color:var(--aqua) }
+.platform .ai-caption { display:grid; gap:4px; border-left:3px solid var(--warm); padding:12px 18px;
+  background:#172531; color:#ccdce7; margin-bottom:18px; border-radius:0 8px 8px 0 }
+.platform .ai-caption strong { color:var(--warm) }
+@media (max-width:900px) {
+  .platform .brand { font-size:clamp(14px,4.3vw,18px) }
+  .platform .case-library table { min-width:0; display:block }
+  .platform .case-library thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .platform .case-library tbody { display:block }
+  .platform .case-library tr { display:grid; grid-template-columns:1fr auto; gap:4px 10px; padding:12px 16px; align-items:center }
+  .platform .case-library tr+tr { border-top:1px solid var(--edge) }
+  .platform .case-library td { border:none; padding:0; min-width:0 }
+  .platform .case-library .case-name { width:auto }
+  .platform .case-library td:nth-child(2) { grid-column:1; grid-row:2; color:var(--muted) }
+  .platform .case-library td:nth-child(3) { text-align:right }
+  .platform .case-library td:nth-child(4) { grid-column:1; grid-row:3; font-size:12px; color:var(--muted) }
+  .platform .case-library td:last-child { grid-row:2/4; grid-column:2; width:auto }
+  .platform .case-library td .actions { gap:14px }
+}
+@media (max-width:580px) {
+  .platform .case-library .filters .actions { width:100% }
+  .platform .case-library .search { flex:1 }
+  .platform .case-library .search input { width:100% }
+}
+@media(max-width:430px) {
+  .platform .topbar nav {gap:0;width:100%;justify-content:space-between}
+  .platform .topbar nav svg {display:none}
+}
