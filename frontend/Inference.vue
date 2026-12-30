@@ -90,7 +90,7 @@ async function run() {
       if (choice.value !== '2d') form.append('mode', choice.value)
       const res = await fetch('/api/cases/ai', {method:'POST', body:form, signal})
       const ticket = await res.json().catch(() => null)
-      if (res.status === 404 || res.status === 405) throw Error('当前后端版本不支持分割入库，请用 step8.cmd 或 step11.cmd 重启平台。')
+      if (res.status === 404 || res.status === 405) throw Error('当前后端版本不支持分割入库，请用 start.cmd 重启平台。')
       if (!res.ok || !ticket?.case_id || !ticket?.scan_id) throw Error(ticket?.message || '检查未能入库，请检查后台服务。')
       if (!signal.aborted) location.hash = '#report/'+ticket.case_id+'/'+ticket.scan_id
       return

@@ -1,8 +1,8 @@
 @echo off
 setlocal
-title MRI - STEP 9 - Docker Check
-echo MRI - STEP 9 - Docker Check
-cd /d "%~dp0"
+title MRI - Docker Check
+echo MRI - Docker Check
+cd /d "%~dp0.." || exit /b 1
 python -u deploy.py --check
 set result=%errorlevel%
 pause

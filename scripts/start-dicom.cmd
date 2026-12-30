@@ -1,7 +1,7 @@
 @echo off
 setlocal
 set VITE_DICOM_PORTAL=true
-cd /d "%~dp0"
+cd /d "%~dp0.." || exit /b 1
 if exist "outputs\web-model.json" (
     python case_server.py --platform --open %*
 ) else if exist "outputs\step4\best.pt" (
@@ -9,4 +9,6 @@ if exist "outputs\web-model.json" (
 ) else (
     python case_server.py --dicom-only --open %*
 )
-if errorlevel 1 pause
+set "result=%errorlevel%"
+if not "%result%"=="0" pause
+exit /b %result%

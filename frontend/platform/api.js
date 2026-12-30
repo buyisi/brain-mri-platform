@@ -22,7 +22,7 @@ export async function api(path, method='GET', body, signal) {
     throw new Error('无法连接本机服务，请检查平台启动窗口。')
   }
   if (res.status===404 && path==='/dicom/studies')
-    throw new Error('当前服务未提供 DICOM 存档，请关闭旧启动窗口，用 step8.cmd 重新启动后再导入。')
+    throw new Error('当前服务未提供 DICOM 存档，请关闭旧启动窗口，用 start.cmd 重新启动后再导入。')
   if (res.ok && path.endsWith('/preview')) return res.arrayBuffer()
   const data = await res.json().catch(() => null)
   if (!res.ok || data == null) throw new Error(data?.message || '请求失败，请检查服务后重试。')

@@ -22,7 +22,7 @@ onBeforeUnmount(() => controller.abort())
     <div><b>公开头部 MRI</b><p>T1 · 32 张　 T2 · 27 张</p></div>
     <a href="#teaching" class="btn"><Icon name="scan"/>打开真实样例</a>
   </div>
-  <p v-else-if="oldServer" role="status">当前后端版本较旧。请关闭旧启动窗口，再运行 step8.cmd 启用真实样例和检查存档。</p>
+  <p v-else-if="oldServer" role="status">当前后端版本较旧。请关闭旧启动窗口，再运行 start.cmd 启用真实样例和检查存档。</p>
 </template>
 
 <style scoped>

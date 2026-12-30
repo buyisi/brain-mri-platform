@@ -4,7 +4,7 @@ export const root = '/api/inference'
 export async function request(path, options = {}) {
   const res = await fetch(root + path, { cache: 'no-store', ...options })
   if (res.status === 404 && path === '/brats') {
-    throw new Error('当前服务尚不支持独立 NIfTI 分割。请用 step8.cmd 重启，或选择预处理后的 NPZ / NPY。')
+    throw new Error('当前服务尚不支持独立 NIfTI 分割。请用 start.cmd 重启，或选择预处理后的 NPZ / NPY。')
   }
   if (res.ok && path.endsWith('/mask')) return res.blob()
   const body = await res.json().catch(() => null)

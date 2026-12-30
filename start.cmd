@@ -1,5 +1,8 @@
 @echo off
 setlocal
-cd /d "%~dp0"
-python dev.py --open
-if errorlevel 1 pause
+set VITE_DICOM_PORTAL=false
+cd /d "%~dp0" || exit /b 1
+python case_server.py --platform --open
+set "result=%errorlevel%"
+if not "%result%"=="0" pause
+exit /b %result%

@@ -71,19 +71,36 @@ def services(java, folder, platform=False, dicom_only=False):
                     process.wait()
 
 
+def request_stop(marker):
+    """仅通知当前项目、当前后端端口的本机启动器退出。"""
+    try:
+        marker.unlink()
+    except FileNotFoundError:
+        print("未检测到已就绪的本机平台。")
+    else:
+        print("已发送停止请求，请等待原启动窗口完成服务和数据库清理。")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="在独立临时数据库验证两次启动")
     parser.add_argument("--open", action="store_true", help="打开本机接口验收页")
     parser.add_argument("--platform", action="store_true", help="启动 Vue 综合阅片平台")
     parser.add_argument("--dicom-only", action="store_true", help="仅启动病例和 MRI 阅片，不加载模型")
+    parser.add_argument("--stop", action="store_true", help="停止已就绪的本机平台，保留病例库")
     args = parser.parse_args()
+    local = dev.ROOT / ".local"
+    marker = local / f"platform-{BACK_PORT}.running"
+    if args.stop:
+        if args.check or args.open or args.dicom_only or args.platform:
+            parser.error("--stop 需单独使用")
+        request_stop(marker)
+        return
     if args.dicom_only:
         args.platform = True
     if args.platform and not (dev.FRONTEND / "node_modules/vite/bin/vite.js").exists():
         sys.exit("请先安装前端依赖，运行 npm.cmd --prefix frontend ci。")
     java = dev.prepare_java(False)
-    local = dev.ROOT / ".local"
     local.mkdir(exist_ok=True)
     if args.check and args.dicom_only:
         with tempfile.TemporaryDirectory(prefix="step11-test-", dir=local) as test:
@@ -114,12 +131,17 @@ def main():
         return
     with services(java, local / "step7", args.platform, args.dicom_only) as processes:
         page = dev.HOME + "#cases" if args.platform else PAGE
-        print(f"访问 {page}，按 Ctrl+C 停止本项目服务。", flush=True)
-        if args.open:
-            webbrowser.open(page)
-        while True:
-            dev.check_processes(processes)
-            time.sleep(1)
+        # 通过端口和健康检查后才登记。停止操作由本启动器执行，保留正常的资源清理顺序。
+        marker.touch()
+        try:
+            print(f"访问 {page}，运行 stop.cmd 或按 Ctrl+C 停止本项目服务。", flush=True)
+            if args.open:
+                webbrowser.open(page)
+            while marker.exists():
+                dev.check_processes(processes)
+                time.sleep(0.5)
+        finally:
+            marker.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
