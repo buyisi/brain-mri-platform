@@ -1,2 +1,0 @@
--r ../training/requirements.txt
-scipy==1.15.3

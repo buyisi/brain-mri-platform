@@ -1,3 +1,0 @@
-# 已安装第 2 步依赖时只需新增 SimpleITK。
-numpy==2.4.3
-SimpleITK==2.6.0

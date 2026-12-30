@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1119"><meta name="referrer" content="no-referrer">
+<title>脑部 MRI 影像工作站</title>
+<meta name="description" content="浏览多序列脑部 MRI，对比同一次检查的 2D、2.5D 和多类别分割结果，联动查看切片和三维表面。">
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./app.css">
+<link rel="preload" href="./data/flair.bin" as="fetch" crossorigin>
+</head>
+<body>
+<header><div class="shell top">
+<div class="brand"><img src="./mark.svg" width="34" height="34" alt="">脑部 MRI 影像工作站</div>
+<nav aria-label="工作区">
+<button data-tab="analyze" class="active"><i data-i="layers"></i>分割分析</button>
+<button data-tab="read"><i data-i="grid"></i>多序列阅片</button>
+<button data-tab="compare"><i data-i="compare"></i>模型对比</button>
+</nav>
+<div class="links"><button id="guide" title="使用说明"><i data-i="help"></i><span>使用说明</span></button><a href="https://github.com/buyisi/brain-mri-platform" target="_blank" rel="noopener noreferrer" title="GitHub 项目源码"><i data-i="git"></i><span>GitHub</span></a></div>
+</div></header>
+<main class="shell">
+<div class="study">
+<div class="studyName"><div class="studyIcon"><i data-i="scan"></i></div>
+<div><h1>脑部 MRI <span class="slash">/</span> <span>示例检查 01</span></h1>
+<div class="meta"><span>BraTS 2023 GLI</span><b></b><span>240 × 240 × 155</span><b></b><span>层厚 1 mm</span></div></div></div>
+<div class="studyActions"><span class="status"><i data-i="database"></i>预计算结果</span><button class="primary" id="report"><i data-i="file"></i>查看报告</button></div>
+</div>
+<div class="work" id="work" data-view="analyze">
+<section class="stage">
+<div id="views" class="views"></div>
+<section class="timeline panel">
+<div class="timeTop">
+<div class="timeTitle"><i data-i="chart"></i><strong>切片导航</strong><span id="chartLabel">全肿瘤面积</span></div>
+<div class="controls">
+<button class="tool" id="prev" aria-label="上一层" title="上一层（左方向键）"><i data-i="prev"></i></button>
+<button class="tool" id="play" aria-label="连续播放" title="连续播放"><i data-i="play"></i></button>
+<button class="tool" id="next" aria-label="下一层" title="下一层（右方向键）"><i data-i="next"></i></button>
+<div class="sliceNumber">第 <strong id="current">—</strong> <span>/ 155 层</span></div></div>
+<button id="peak" class="textButton"><i data-i="target"></i>最大截面</button>
+</div>
+<div class="track" id="track"><canvas id="area"></canvas><span id="needle"></span>
+<input id="slice" type="range" min="0" max="134" value="75" aria-label="原图切片层号"><div class="ticks" id="ticks"></div></div>
+</section>
+</section>
+<aside class="panel" id="side" aria-label="分割数据"></aside>
+</div>
+<footer><span><i data-i="shield"></i>去标识化数据 · 仅供研究与工程验证，不用于临床诊断</span><span>同一检查 · 四模态配准 <b></b> 1 mm³ / 体素</span></footer>
+</main>
+<div id="loading"><div><span class="spinner"></span><span id="loadingText">正在读取 MRI 切片…</span></div></div>
+<dialog id="dialog"><div class="dialogTitle"><h2 id="dialogName"></h2><button class="tool" id="close" aria-label="关闭"><i data-i="close"></i></button></div><div id="dialogBody"></div></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="./app.js"></script></body></html>
