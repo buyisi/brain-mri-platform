@@ -1,6 +1,6 @@
 # 脑部 MRI 影像阅片与分割平台
 
-[**打开在线演示**](https://brain-mri-workstation.selectorchid32.chatgpt.site/) · 无需安装。使用同一例去标识化 MRI 同步浏览四个序列，对比 2D 与 2.5D 预测，查看多类别分割和三维报告。在线版展示预计算结果，不接收影像上传。
+[**打开在线演示**](https://buyisi.github.io/brain-mri-platform/) · 无需安装。使用同一例去标识化 MRI 同步浏览四个序列，对比 2D 与 2.5D 预测，查看多类别分割和三维报告。在线版展示预计算结果，不接收影像上传。
 
 平台提供 DICOM 阅片和脑肿瘤辅助分割两个入口。阅片支持序列浏览、调窗和测距。分割使用同一次检查的 T1、T1ce、T2 和 FLAIR，支持 2D 与 2.5D 预测对比、BraTS 多类别分割和二维切片与三维表面联动。每份报告关联原始检查、模型版本和预测掩码，可按检查编号回放。
 
@@ -10,7 +10,7 @@
 
 ## 快速启动
 
-Windows 已配置依赖和权重后，在项目根目录执行以下命令。首次安装见[环境配置与复现](docs/开发与复现.md)。仓库不含影像、模型权重、病例库或本机凭据。
+Windows 已配置依赖和权重后，在项目根目录执行以下命令。首次安装见[环境配置与复现](docs/开发与复现.md)。主分支不含影像、模型权重、病例库或本机凭据。
 
 | 运行方式 | 启动 | 停止 | 地址 |
 | --- | --- | --- | --- |
@@ -77,7 +77,7 @@ Windows 已配置依赖和权重后，在项目根目录执行以下命令。首
 
 ## Docker Compose 部署
 
-需要 Python 3.10+、Docker Desktop 的 Linux 引擎和 Docker Compose。首次构建需要联网。在项目根目录准备以下本地文件，公开仓库不分发权重、影像或数据库凭据。
+需要 Python 3.10+、Docker Desktop 的 Linux 引擎和 Docker Compose。首次构建需要联网。在项目根目录准备以下本地文件，源码包不分发权重、原始影像或数据库凭据。
 
 - **基础推理**　已有 `outputs/web-model.json` 时，启动脚本校验该记录指向的 2D 权重及阈值 0.50。没有选模记录时使用 `outputs/step4/best.pt`。另需至少一份第 3 步生成的 `outputs/step3/test/case-数字.npz`，单份不超过 48 MiB。
 - **可选模型**　`outputs/context-v1/` 和 `outputs/multiclass-v1/` 分别对应 2.5D 对比与 BraTS 多类别。每个目录集齐 `best.pt`、`locked.json`、`comparison.json` 后，脚本自动追加对应的 Compose 文件并以只读方式挂载。模型服务默认使用 CPU。
